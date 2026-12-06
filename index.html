@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClassroomSync • จัดการภาระงาน & เตรียมสอบ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/style.css">
+  <style>
+    svg { display: inline-block; vertical-align: middle; max-width: 100%; }
+  </style>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row text-stone-900 antialiased selection:bg-warmamber-200 selection:text-warmamber-950">
+
+  <!-- Mobile Top Header (Hidden on Desktop lg+) -->
+  <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-stone-200 px-4 h-14 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg bg-warmamber-100 flex items-center justify-center text-warmamber-900 shrink-0">
+        <svg width="18" height="18" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
+          <path d="M6 6h10"/>
+          <path d="M6 10h10"/>
+        </svg>
+      </div>
+      <span class="text-sm font-bold text-stone-900 tracking-tight">ClassroomSync</span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <nav class="flex items-center p-0.5 rounded-lg bg-stone-100 text-xs" aria-label="สลับ Section">
+        <button type="button" id="mobileTabTasksBtn" class="px-2.5 py-1 rounded-md font-semibold bg-white text-stone-900 shadow-warm-xs">
+          ภาระงาน
+        </button>
+        <button type="button" id="mobileTabExamBtn" class="px-2.5 py-1 rounded-md font-medium text-stone-600">
+          เตรียมสอบ
+        </button>
+      </nav>
+      <button id="mobileGoogleAuthBtn" type="button" class="p-2 rounded-lg bg-white border border-stone-200 text-stone-700" title="เชื่อมต่อ Google Account">
+        <span class="block w-2 h-2 rounded-full bg-softgreen-500"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Desktop Left Navigation Rail -->
+  <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen bg-white border-r border-stone-200/90 p-4 justify-between">
+    <div class="space-y-6">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-2.5 px-2 pt-1">
+        <div class="w-9 h-9 rounded-xl bg-warmamber-100 border border-warmamber-200 flex items-center justify-center text-warmamber-900 shrink-0">
+          <svg width="20" height="20" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
+            <path d="M6 6h10"/>
+            <path d="M6 10h10"/>
+          </svg>
+        </div>
+        <div>
+          <span class="text-base font-bold text-stone-900 tracking-tight block leading-none">ClassroomSync</span>
+          <span class="text-[11px] font-medium text-stone-500 mt-1 block">ปีการศึกษา 2569 (2026)</span>
+        </div>
+      </div>
+
+      <!-- 2 Independent Sections Switcher -->
+      <nav class="space-y-1.5" aria-label="พื้นที่ทำงานหลัก">
+        <button type="button" id="navTasksBtn" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-sm font-semibold transition-all bg-warmamber-100 text-warmamber-950 border border-warmamber-300 shadow-warm-xs">
+          <span class="flex items-center gap-2.5">
+            <svg width="18" height="18" class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4"/>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            <span>ตรวจสอบภาระงาน</span>
+          </span>
+          <span id="navTasksBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-warmamber-500 text-stone-950">0</span>
+        </button>
+
+        <button type="button" id="navExamBtn" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left text-sm font-medium transition-all text-stone-600 hover:bg-stone-50 hover:text-stone-900 border border-transparent">
+          <span class="flex items-center gap-2.5">
+            <svg width="18" height="18" class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+            </svg>
+            <span>ศูนย์เตรียมสอบ</span>
+          </span>
+          <span id="navExamBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-700">0%</span>
+        </button>
+      </nav>
+
+      <!-- Color Legend Guide (Always visible, helps glanceability) -->
+      <div class="pt-4 border-t border-stone-100 px-2 space-y-2.5">
+        <p class="text-[11px] font-bold text-stone-500 uppercase tracking-wider">สีแสดงสถานะงาน</p>
+        <ul class="space-y-2 text-xs text-stone-700">
+          <li class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-600 shrink-0"></span>
+            <span>เลยกำหนดส่ง (Late)</span>
+          </li>
+          <li class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+            <span>ด่วน (ภายใน 48 ชม.)</span>
+          </li>
+          <li class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-warmamber-300 border border-warmamber-500 shrink-0"></span>
+            <span>กำลังทำ (To-do)</span>
+          </li>
+          <li class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-softgreen-600 shrink-0"></span>
+            <span>ส่งแล้ว (Turned in)</span>
+          </li>
+          <li class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-stone-400 shrink-0"></span>
+            <span>ยังไม่กำหนดวันส่ง</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Bottom Auth Action -->
+    <div class="pt-4 border-t border-stone-100">
+      <button id="googleAuthBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-stone-50 hover:bg-warmamber-50 text-stone-800 hover:text-warmamber-950 border border-stone-200 hover:border-warmamber-300 transition-all active:scale-[0.98]">
+        <span class="w-2 h-2 rounded-full bg-softgreen-500 shrink-0"></span>
+        <span>เชื่อมต่อ Google API</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace Area -->
+  <main class="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6 max-w-6xl mx-auto w-full">
+
+    <!-- ========================================================= -->
+    <!-- SECTION 1: TASK TRACKING & CALENDAR WORKSPACE (ISOLATED)  -->
+    <!-- ========================================================= -->
+    <section id="tasksSection" class="space-y-5">
+      <!-- Section Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-stone-900 tracking-tight">ตรวจสอบภาระงานและกำหนดส่ง</h1>
+          <p class="text-xs sm:text-sm text-stone-600 mt-0.5">แสดงเฉพาะงานปี 2569 (2026) แยกสีตามความเร่งด่วนและรายวิชาเพื่อให้มองเห็นได้ทันที</p>
+        </div>
+
+        <!-- Sort Mode Toggle -->
+        <div class="inline-flex items-center p-1 rounded-xl bg-white border border-stone-200 shadow-warm-xs self-start sm:self-auto text-xs">
+          <button type="button" data-task-sort="DUE_ASC" class="task-sort-btn px-3 py-1.5 rounded-lg font-semibold bg-stone-900 text-white transition">
+            เรียงตามวันใกล้ส่ง
+          </button>
+          <button type="button" data-task-sort="STATUS_GROUP" class="task-sort-btn px-3 py-1.5 rounded-lg font-medium text-stone-600 hover:text-stone-900 transition">
+            เรียงตามกลุ่มสถานะ
+          </button>
+        </div>
+      </div>
+
+      <!-- High-Visibility Color-Coded Status Filter Strip -->
+      <div id="taskStatusStrip" class="flex flex-wrap items-center gap-2">
+        <!-- Rendered dynamically with clear semantic colors & counts -->
+      </div>
+
+      <!-- Task-Only Toolbar: Search + Course Filter + Priority Labels -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-1">
+        <div class="flex flex-wrap items-center gap-2" id="taskCourseFilterPills">
+          <!-- Course pills rendered dynamically -->
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Label Quick Filters -->
+          <div class="flex items-center gap-1.5 text-xs">
+            <button type="button" data-task-label="ALL" class="task-label-filter px-2.5 py-1.5 rounded-lg font-semibold bg-stone-900 text-white transition">ทั้งหมด</button>
+            <button type="button" data-task-label="IMPORTANT" class="task-label-filter inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-semibold bg-white border border-stone-200 text-stone-700 hover:bg-rose-50 hover:text-rose-800 transition">
+              <svg width="13" height="13" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>
+              <span>สำคัญ</span>
+            </button>
+            <button type="button" data-task-label="HARD" class="task-label-filter inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-semibold bg-white border border-stone-200 text-stone-700 hover:bg-purple-50 hover:text-purple-800 transition">
+              <svg width="13" height="13" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span>งานยาก</span>
+            </button>
+          </div>
+
+          <!-- Search Input (Task-scoped only) -->
+          <div class="relative w-full sm:w-56">
+            <svg width="15" height="15" class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input
+              id="taskSearchInput"
+              type="text"
+              placeholder="ค้นหาชื่องาน..."
+              class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-stone-200 bg-white text-stone-900 placeholder-stone-400 focus:border-warmamber-400 focus:ring-2 focus:ring-warmamber-300/20 focus:outline-none transition"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Tasks List & Right Sticky Calendar Inspector -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div id="courseWorkListContainer" class="xl:col-span-7 space-y-3">
+          <!-- Coursework cards rendered dynamically -->
+        </div>
+
+        <aside class="xl:col-span-5 space-y-4 xl:sticky xl:top-6">
+          <div id="workspaceTaskInspector" class="bg-white rounded-2xl border border-stone-200/90 p-5 shadow-warm-xs">
+            <!-- Inspector rendered dynamically -->
+          </div>
+          <div id="calendarEventsFeed" class="bg-white rounded-2xl border border-stone-200/90 p-5 space-y-2.5 shadow-warm-xs">
+            <!-- Calendar feed rendered dynamically -->
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 2: EXAM PREP HUB (COMPLETELY ISOLATED)            -->
+    <!-- ========================================================= -->
+    <section id="examSection" class="space-y-6 hidden">
+      <!-- Exam Section Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-stone-900 tracking-tight">ศูนย์เตรียมสอบและสรุปบทเรียน</h1>
+          <p class="text-xs sm:text-sm text-stone-600 mt-0.5">พื้นที่ทบทวนชีทเรียน แนวข้อสอบ และโน้ตสรุปประจำบทแยกส่วนจากการส่งการบ้าน</p>
+        </div>
+      </div>
+
+      <!-- Course Readiness Cards -->
+      <div id="courseReadinessGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <!-- Course readiness grid rendered dynamically -->
+      </div>
+
+      <!-- Exam-Only Toolbar (Independent of Tasks!) -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-1">
+        <div class="flex flex-wrap items-center gap-2" id="examCourseFilterPills">
+          <!-- Exam course pills rendered dynamically -->
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Study Status Filter -->
+          <div class="flex items-center gap-1 text-xs" id="examStudyStatusTabs">
+            <button type="button" data-study-filter="ALL" class="exam-study-tab px-2.5 py-1.5 rounded-lg font-semibold bg-stone-900 text-white transition">ทุกสถานะ</button>
+            <button type="button" data-study-filter="UNREAD" class="exam-study-tab px-2.5 py-1.5 rounded-lg font-medium bg-white border border-stone-200 text-stone-700 hover:bg-stone-50 transition">ยังไม่อ่าน</button>
+            <button type="button" data-study-filter="REVIEWING" class="exam-study-tab px-2.5 py-1.5 rounded-lg font-medium bg-white border border-stone-200 text-amber-800 hover:bg-amber-50 transition">กำลังทวน</button>
+            <button type="button" data-study-filter="MASTERED" class="exam-study-tab px-2.5 py-1.5 rounded-lg font-medium bg-white border border-stone-200 text-softgreen-700 hover:bg-softgreen-50 transition">แม่นแล้ว</button>
+          </div>
+
+          <!-- Starred Only Toggle -->
+          <button type="button" id="examStarredToggleBtn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-stone-200 text-stone-700 hover:bg-warmamber-50 transition">
+            <svg width="13" height="13" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span>เฉพาะติดดาว</span>
+          </button>
+
+          <!-- Search Materials Input -->
+          <div class="relative w-full sm:w-52">
+            <svg width="15" height="15" class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input
+              id="examSearchInput"
+              type="text"
+              placeholder="ค้นหาชีท/แนวข้อสอบ..."
+              class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-stone-200 bg-white text-stone-900 placeholder-stone-400 focus:border-warmamber-400 focus:ring-2 focus:ring-warmamber-300/20 focus:outline-none transition"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Exam Topics & Revision Materials -->
+      <div id="examTopicsContainer" class="space-y-4">
+        <!-- Exam topics container rendered dynamically -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 pointer-events-none"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
